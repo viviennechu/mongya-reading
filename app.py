@@ -894,7 +894,11 @@ def apply_cloud_page():
     from urllib.parse import quote
     from flask import make_response
     oa_id = "@" + os.environ.get("LINE_OA_ID", "@monya").lstrip("@")
-    link = f"https://line.me/R/oaMessage/{quote(oa_id, safe='')}/?{quote('我要申請雲端', safe='')}"
+    # 信件連結會帶 ?o=訂單編號（14 碼數字）：帶進預填訊息，機器人直接查單，客人不用打姓名電話
+    import re as _re
+    order_no = (request.args.get("o") or "").strip()
+    msg = "我要申請雲端" + (f" {order_no}" if _re.fullmatch(r"\d{14}", order_no) else "")
+    link = f"https://line.me/R/oaMessage/{quote(oa_id, safe='')}/?{quote(msg, safe='')}"
     cover = url_for("static", filename="apply_cloud_cover.jpg", _external=True, _scheme="https")
     html = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
