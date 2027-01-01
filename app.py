@@ -886,6 +886,41 @@ def index():
     return render_template("index.html")
 
 
+# ── 申請蒙芽雲端的分享連結（2027-01-01）──────────────────────────
+# monya.bigv.com.tw/cloud：貼到 LINE 的預覽顯示蒙芽標題和圖；手機點了跳到官方帳號聊天室，
+# 輸入框預填「我要申請雲端」（客人按傳送）。LINE 連結格式：/R/oaMessage/%40帳號/?文字（不能加 text=）。
+@app.route("/cloud")
+def apply_cloud_page():
+    from urllib.parse import quote
+    from flask import make_response
+    oa_id = "@" + os.environ.get("LINE_OA_ID", "@monya").lstrip("@")
+    link = f"https://line.me/R/oaMessage/{quote(oa_id, safe='')}/?{quote('我要申請雲端', safe='')}"
+    cover = url_for("static", filename="apply_cloud_cover.jpg", _external=True, _scheme="https")
+    html = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>申請蒙芽雲端教材</title>
+<meta property="og:title" content="申請蒙芽雲端教材">
+<meta property="og:description" content="康軒學習雜誌訂戶專屬。點一下，在 LINE 按傳送就開始申請。">
+<meta property="og:image" content="{cover}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:site_name" content="蒙芽">
+<meta name="robots" content="noindex">
+<style>body{{margin:0;background:#FFF7E8;color:#3B2A1F;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.7}}
+.w{{max-width:440px;margin:0 auto;padding:28px 20px}}img{{width:100%;border-radius:16px;display:block}}
+h1{{font-size:24px;margin:22px 0 8px}}p{{margin:8px 0;color:#6B5A4E}}
+a.b{{display:block;margin:20px 0 14px;padding:16px;border-radius:16px;background:#3B2A1F;color:#FFF7E8;text-align:center;font-size:18px;font-weight:700;text-decoration:none}}
+.pc{{border:1px solid #E8DCC6;border-radius:16px;padding:14px 16px;background:#fff}}b{{color:#3B2A1F}}</style></head>
+<body><div class="w"><img src="{cover}" alt="申請蒙芽雲端教材" width="1200" height="630">
+<h1>申請蒙芽雲端教材</h1>
+<p>按下面的按鈕會開啟蒙芽 LINE，輸入框已經填好「我要申請雲端」，按傳送就開始。</p>
+<a class="b" href="{link}">開啟 LINE 申請</a>
+<div class="pc"><p>用電腦開的話，請用手機 LINE 加好友 <b>{oa_id}</b>，輸入 <b>我要申請雲端</b>。</p></div>
+</div><script>if(/iPhone|iPad|Android/i.test(navigator.userAgent)){{location.replace({json.dumps(link)});}}</script></body></html>"""
+    resp = make_response(html)
+    resp.headers["Cache-Control"] = "public, max-age=600"
+    return resp
+
+
 @app.route("/member")
 def member_page():
     mno = session.get("member_number")
